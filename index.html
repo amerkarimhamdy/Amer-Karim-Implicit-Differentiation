@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · التفاضل الضمني</title>
+<meta name="description" content="التفاضل الضمني: ميل المماس والعمودي لمنحنى معطى بمعادلة ضمنية عند نقطة عليه، مع ميل عددي على المنحنى نفسه للتأكد.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#3d4257; --dim:#7f8698; --violet:#6a5acd; --amber:#b8862f; --line:rgba(160,160,200,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #e7e4fb 0%, rgba(231,228,251,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #fdf1dd 0%, rgba(253,241,221,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #eef2fd 0%, rgba(238,242,253,0) 65%),
+      linear-gradient(180deg, #fdfdff 0%, #f7f6fd 52%, #f6f8fd 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:900px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--violet); }
+  .sub { margin:0 auto; max-width:700px; color:var(--dim); font-size:14.5px; }
+  main { max-width:900px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(125,125,175,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .formula { margin:0 0 4px; color:var(--amber); font-size:15px; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number] {
+    font-family:"Cascadia Mono", Consolas, "Courier New", monospace; font-size:15px; color:var(--ink);
+    background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:14px;
+    padding:9px 12px; width:88px; direction:ltr; text-align:left;
+  }
+  input[type=number]:focus { outline:2px solid rgba(106,90,205,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  .field { display:flex; align-items:center; gap:6px; font-size:14px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:680px) { .out.five { grid-template-columns:repeat(5,1fr); } .out.three { grid-template-columns:repeat(3,1fr); } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:16.5px; color:#4c5170; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--violet); font-weight:600; }
+  .cell .v.ar { direction:rtl; text-align:right; font-family:inherit; font-size:15px; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#5f8f74; }
+  button {
+    font-family:inherit; font-size:13.5px; color:var(--ink); cursor:pointer;
+    background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:12px; padding:6px 14px;
+  }
+  button:hover { border-color:rgba(106,90,205,.5); }
+  footer { max-width:900px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number] { width:74px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· التفاضل الضمني</span></h1>
+  <p class="sub">المنحنى المعطى بمعادلة فيها <span class="ltr">x</span> و <span class="ltr">y</span> مع بعض بيتفاضل من غير ما نفكّه في <span class="ltr">y</span>. الصفحة بتحسب الميل والمماس والعمودي عند نقطة، وبتأكد الميل بميل عددي على المنحنى.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. المنحنى والنقطة</h2>
+    <p class="formula ltr">A x² + B x y + C y² + D x + E y + F = 0</p>
+    <p class="hint">اكتب معاملات المعادلة، والنقطة اللي عليها. تقدر تبدأ بمثال:</p>
+    <div class="row" style="margin-bottom:12px">
+      <button type="button" id="btnCircle">دائرة</button>
+      <button type="button" id="btnParabola">قطع مكافئ</button>
+      <button type="button" id="btnHyperbola">قطع زائد</button>
+    </div>
+    <div class="row">
+      <span class="field"><label for="cA">A</label><input type="number" id="cA" value="1" step="1"></span>
+      <span class="field"><label for="cB">B</label><input type="number" id="cB" value="0" step="1"></span>
+      <span class="field"><label for="cC">C</label><input type="number" id="cC" value="1" step="1"></span>
+      <span class="field"><label for="cD">D</label><input type="number" id="cD" value="0" step="1"></span>
+      <span class="field"><label for="cE">E</label><input type="number" id="cE" value="0" step="1"></span>
+      <span class="field"><label for="cF">F</label><input type="number" id="cF" value="-25" step="1"></span>
+      <span class="field"><label for="px">x</label><input type="number" id="px" value="3" step="1"></span>
+      <span class="field"><label for="py">y</label><input type="number" id="py" value="4" step="1"></span>
+    </div>
+    <div class="out five">
+      <div class="cell"><div class="k">ميل المماس</div><div class="v" id="slopeOut">-</div></div>
+      <div class="cell"><div class="k">المماس</div><div class="v" id="tanOut">-</div></div>
+      <div class="cell"><div class="k">ميل العمودي</div><div class="v" id="normSlopeOut">-</div></div>
+      <div class="cell"><div class="k">الميل العددي</div><div class="v" id="numOut">-</div></div>
+      <div class="cell"><div class="k">الفرق</div><div class="v" id="diffOut">-</div></div>
+    </div>
+    <div class="msg" id="msg1"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. الخطوات</h2>
+    <p class="formula ltr">dy/dx = - (∂F/∂x) / (∂F/∂y)</p>
+    <p class="hint">المشتقة بالنسبة لـ <span class="ltr">x</span> والمشتقة بالنسبة لـ <span class="ltr">y</span>، ثم قسمة واحدة.</p>
+    <div class="out three">
+      <div class="cell"><div class="k">∂F/∂x</div><div class="v" id="fxOut">-</div></div>
+      <div class="cell"><div class="k">∂F/∂y</div><div class="v" id="fyOut">-</div></div>
+      <div class="cell"><div class="k">معادلة العمودي</div><div class="v ar" id="normOut">-</div></div>
+    </div>
+    <div class="msg" id="msg2"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function iso(t) { return '\u2066' + t + '\u2069'; }
+  function fmt(v) {
+    if (v === null || v === undefined) return '—';
+    if (Object.is(v, -0)) v = 0;
+    if (v === 0) return '0';
+    if (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-4) return v.toExponential(3);
+    return String(Number(v.toPrecision(6)));
+  }
+  function ids() { return ['cA', 'cB', 'cC', 'cD', 'cE', 'cF', 'px', 'py']; }
+  function coefs() { return ids().map(function (id) { return Number($(id).value); }); }
+
+  function clearAll(err) {
+    ['slopeOut', 'tanOut', 'normSlopeOut', 'numOut', 'diffOut', 'fxOut', 'fyOut', 'normOut'].forEach(function (id) { $(id).textContent = '-'; });
+    var a = $('msg1'), b = $('msg2');
+    a.textContent = err.message; a.className = 'msg bad';
+    b.textContent = ''; b.className = 'msg';
+  }
+
+  function run() {
+    try {
+      var c = coefs();
+      var r = Implicit.analysis(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]);
+      $('slopeOut').innerHTML = r.vertical ? '<b>رأسي</b>' : '<b>' + fmt(r.slope) + '</b>';
+      $('tanOut').textContent = r.vertical ? r.tangent : 'y = ' + fmt(r.slope) + ' x + ' + fmt(r.tangentIntercept);
+      $('normSlopeOut').textContent = r.normalSlope === null ? 'رأسي' : fmt(r.normalSlope);
+      $('numOut').textContent = r.numericSlope === null ? '—' : fmt(r.numericSlope);
+      $('diffOut').textContent = r.diff === null ? '—' : fmt(r.diff);
+      $('fxOut').textContent = fmt(r.fx);
+      $('fyOut').textContent = fmt(r.fy);
+      $('normOut').textContent = r.normal;
+      var m1 = $('msg1'), m2 = $('msg2');
+      m1.className = 'msg good';
+      m1.textContent = r.vertical
+        ? 'عند النقطة ' + iso('(' + fmt(r.x) + ', ' + fmt(r.y) + ')') + ' المشتقة بالنسبة لـ ' + iso('y') + ' صفر، فالمماس رأسي ومعادلته ' + iso(r.tangent) + '.'
+        : 'عند النقطة ' + iso('(' + fmt(r.x) + ', ' + fmt(r.y) + ')') + ' ميل المماس ' + iso(fmt(r.slope)) + '، والميل العددي على المنحنى ' + iso(fmt(r.numericSlope)) + '.';
+      m2.className = 'msg good';
+      m2.textContent = 'المشتقتين ' + iso(fmt(r.fx)) + ' و ' + iso(fmt(r.fy)) + '، وبالقسمة يطلع الميل، والعمودي معادلته ' + iso(r.normal) + '.';
+    } catch (e) { clearAll(e); }
+  }
+
+  function preset(A, B, C, D, E, F, x, y) {
+    var v = [A, B, C, D, E, F, x, y];
+    ids().forEach(function (id, i) { $(id).value = String(v[i]); });
+    run();
+  }
+
+  $('btnCircle').addEventListener('click', function () { preset(1, 0, 1, 0, 0, -25, 3, 4); });
+  $('btnParabola').addEventListener('click', function () { preset(0, 0, 1, -4, 0, 0, 1, 2); });
+  $('btnHyperbola').addEventListener('click', function () { preset(0, 1, 0, 0, 0, -6, 2, 3); });
+  ids().forEach(function (id) { $(id).addEventListener('input', run); });
+  run();
+})();
+</script>
+</body>
+</html>
