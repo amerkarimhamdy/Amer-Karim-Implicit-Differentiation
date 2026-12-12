@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-implicit-differentiation",
+  "version": "1.0.0",
+  "description": "Implicit differentiation in Arabic: the slope of a conic at a point, its tangent and normal, and a numerical slope along the curve to check the answer",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["maths", "calculus", "implicit differentiation", "tangent", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
