@@ -72,7 +72,7 @@
       } else {
         out.normalSlope = -1 / out.slope;
         out.normalIntercept = y - out.normalSlope * x;
-        out.normal = 'y = ' + Number(out.normalSlope.toPrecision(8)) + ' x + ' + Number(out.normalIntercept.toPrecision(8));
+        out.normal = 'y = ' + Number(out.normalSlope.toPrecision(6)) + ' x + ' + Number(out.normalIntercept.toPrecision(6));
       }
     }
     var h = Math.max(1e-6, Math.abs(x) * 1e-5);
